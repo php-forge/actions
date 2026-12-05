@@ -55,16 +55,10 @@ runs:
         VALIDATE_MARKDOWN_PRETTIER: ${{ inputs.validate-markdown }}
         VALIDATE_YAML_PRETTIER: ${{ inputs.validate-yaml }}
       run: |
-        args=("--check")
+        # Prettier resolves override globs that contain a slash against the directory of the configuration
+        # file, which is outside the caller's checkout, so quality.json only uses basename globs.
+        args=("--check" "--config" "${PRETTIER_CONFIG:-$GITHUB_ACTION_PATH/quality.json}")
         patterns=()
-
-        default_ignore="$(mktemp)"
-        echo ".php-forge-actions" > "$default_ignore"
-        args+=("--ignore-path" "$default_ignore")
-
-        if [ -n "$PRETTIER_CONFIG" ]; then
-          args+=("--config" "$PRETTIER_CONFIG")
-        fi
 
         if [ -n "$PRETTIER_IGNORE_PATH" ]; then
           args+=("--ignore-path" "$PRETTIER_IGNORE_PATH")
@@ -93,6 +87,14 @@ runs:
         if [ "${#patterns[@]}" -eq 0 ]; then
           echo "No Prettier patterns configured; skipping."
           exit 0
+        fi
+
+        if [ -z "$PRETTIER_IGNORE_PATH" ] && [ -z "$PRETTIER_PATTERNS" ]; then
+          while IFS= read -r pattern || [ -n "$pattern" ]; do
+            if [ -n "$pattern" ]; then
+              patterns+=("!$pattern")
+            fi
+          done < "$GITHUB_ACTION_PATH/quality-excludes.txt"
         fi
 
         npm exec --yes --package "prettier@$PRETTIER_VERSION" -- \

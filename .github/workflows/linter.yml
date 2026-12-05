@@ -11,6 +11,4 @@ permissions:
 jobs:
   analyze:
     name: Analyze
-    permissions:
-      contents: read
     uses: $/.github/workflows/quality.yml

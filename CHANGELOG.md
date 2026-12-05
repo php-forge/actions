@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## v3.0.4 Under development
 
+- feat(workflows)!: add `assets.yml` and `playwright.yml`, move lint defaults to bundled files, and remove tool version inputs from `quality.yml`.
+
 ## v3.0.3 December 5, 2026
 
 - ci(workflows): update PHP version descriptions and defaults to include `8.6`.

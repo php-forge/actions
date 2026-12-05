@@ -30,17 +30,10 @@ runs:
         EDITORCONFIG_CHECKER_CONFIG: ${{ inputs.config }}
         EDITORCONFIG_CHECKER_EXCLUDE: ${{ inputs.exclude }}
       run: |
-        args=()
-        default_exclude='(^|/)\.php-forge-actions/'
-
-        if [ -n "$EDITORCONFIG_CHECKER_CONFIG" ]; then
-          args+=("-config" "$EDITORCONFIG_CHECKER_CONFIG")
-        fi
+        args=("-config" "${EDITORCONFIG_CHECKER_CONFIG:-$GITHUB_ACTION_PATH/quality.json}")
 
         if [ -n "$EDITORCONFIG_CHECKER_EXCLUDE" ]; then
-          args+=("-exclude" "$default_exclude|$EDITORCONFIG_CHECKER_EXCLUDE")
-        else
-          args+=("-exclude" "$default_exclude")
+          args+=("-exclude" "$EDITORCONFIG_CHECKER_EXCLUDE")
         fi
 
         editorconfig-checker "${args[@]}"
