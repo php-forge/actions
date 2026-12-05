@@ -35,19 +35,9 @@ runs:
         MARKDOWNLINT_CLI2_VERSION: ${{ inputs.version }}
         MARKDOWNLINT_GLOBS: ${{ inputs.globs }}
       run: |
-        args=()
+        config="${MARKDOWNLINT_CONFIG:-$GITHUB_ACTION_PATH/.markdownlint-cli2.yaml}"
         globs=()
         positive_globs=0
-
-        if [ -n "$MARKDOWNLINT_CONFIG" ]; then
-          args+=("--config" "$MARKDOWNLINT_CONFIG")
-        else
-          config="$(mktemp -d)/.markdownlint-cli2.jsonc"
-          cat > "$config" <<'EOF'
-        {"config":{"MD013":false,"MD033":false}}
-        EOF
-          args+=("--config" "$config")
-        fi
 
         while IFS= read -r glob; do
           if [ -n "$glob" ]; then
@@ -64,7 +54,5 @@ runs:
           exit 0
         fi
 
-        globs+=("#.php-forge-actions/**")
-
         npm exec --yes --package "markdownlint-cli2@$MARKDOWNLINT_CLI2_VERSION" -- \
-          markdownlint-cli2 "${args[@]}" "${globs[@]}"
+          markdownlint-cli2 --config "$config" "${globs[@]}"

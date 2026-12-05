@@ -22,34 +22,114 @@ your CI/CD pipeline with battle-tested, configurable workflows for testing, stat
 
 ### Testing Workflows
 
-- [`codeception.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/codeception.yml) - Codeception testing framework.
-- [`infection.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/infection.yml) - Mutation testing with Infection.
-- [`phpunit-database.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/phpunit-database.yml) - PHPUnit with database services.
-- [`phpunit.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/phpunit.yml) - PHPUnit testing with coverage.
-- [`testo.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/testo.yml) - Testo testing with coverage.
+- [`assets.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/assets.yml) - Front-end asset commands
+  with generated file drift detection.
+- [`codeception.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/codeception.yml) - Codeception
+  testing framework.
+- [`infection.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/infection.yml) - Mutation testing
+  with Infection.
+- [`phpunit-database.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/phpunit-database.yml) -
+  PHPUnit with database services.
+- [`phpunit.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/phpunit.yml) - PHPUnit testing with
+  coverage.
+- [`playwright.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/playwright.yml) - Playwright
+  browser testing.
+- [`testo.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/testo.yml) - Testo testing with
+  coverage.
 
 ### Quality Assurance Workflows
 
-- [`composer-require-checker.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/composer-require-checker.yml) - Dependency validation.
+- [`composer-require-checker.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/composer-require-checker.yml) -
+  Dependency validation.
 - [`ecs.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/ecs.yml) - Easy Coding Standard.
 - [`phpstan.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/phpstan.yml) - Static analysis.
-- [`quality.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/quality.yml) - Reusable quality checks.
-- [`scorecard.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/scorecard.yml) - OpenSSF Scorecard supply-chain security analysis.
-- [`security.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/security.yml) - Security checks for GitHub Actions and secrets.
+- [`quality.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/quality.yml) - Reusable quality
+  checks.
+- [`scorecard.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/scorecard.yml) - OpenSSF Scorecard
+  supply-chain security analysis.
+- [`security.yml`](https://github.com/php-forge/actions/blob/main/.github/workflows/security.yml) - Security checks for
+  GitHub Actions and secrets.
 
 ### Utility Actions
 
-- [`actionlint`](https://github.com/php-forge/actions/blob/main/actions/actionlint/action.yml) - GitHub Actions workflow linting.
+- [`actionlint`](https://github.com/php-forge/actions/blob/main/actions/actionlint/action.yml) - GitHub Actions workflow
+  linting.
 - [`codespell`](https://github.com/php-forge/actions/blob/main/actions/codespell/action.yml) - Spelling validation.
-- [`editorconfig-checker`](https://github.com/php-forge/actions/blob/main/actions/editorconfig-checker/action.yml) - EditorConfig validation.
-- [`markdownlint`](https://github.com/php-forge/actions/blob/main/actions/markdownlint/action.yml) - Markdown validation.
+- [`editorconfig-checker`](https://github.com/php-forge/actions/blob/main/actions/editorconfig-checker/action.yml) -
+  EditorConfig validation.
+- [`markdownlint`](https://github.com/php-forge/actions/blob/main/actions/markdownlint/action.yml) - Markdown
+  validation.
+- [`node-setup`](https://github.com/php-forge/actions/blob/main/actions/node-setup/action.yml) - Node.js environment
+  setup.
 - [`php-setup`](https://github.com/php-forge/actions/blob/main/actions/php-setup/action.yml) - PHP environment setup.
-- [`phpunit-runner`](https://github.com/php-forge/actions/blob/main/actions/phpunit/action.yml) - Advanced PHPUnit execution.
-- [`prettier`](https://github.com/php-forge/actions/blob/main/actions/prettier/action.yml) - Markdown and YAML formatting validation.
+- [`phpunit-runner`](https://github.com/php-forge/actions/blob/main/actions/phpunit/action.yml) - Advanced PHPUnit
+  execution.
+- [`playwright`](https://github.com/php-forge/actions/blob/main/actions/playwright/action.yml) - Playwright browser
+  installation.
+- [`prettier`](https://github.com/php-forge/actions/blob/main/actions/prettier/action.yml) - Markdown and YAML
+  formatting validation.
 - [`testo-runner`](https://github.com/php-forge/actions/blob/main/actions/testo/action.yml) - Advanced Testo execution.
 - [`yamllint`](https://github.com/php-forge/actions/blob/main/actions/yamllint/action.yml) - YAML validation.
 
 ## Quick start
+
+### Assets
+
+```yaml
+---
+on:
+  pull_request: &ignore-paths
+    paths-ignore:
+      - ".gitattributes"
+      - ".gitignore"
+      - "CHANGELOG.md"
+      - "docs/**"
+      - "README.md"
+
+  push: *ignore-paths
+
+name: assets
+
+permissions:
+  contents: read
+
+jobs:
+  assets:
+    uses: php-forge/actions/.github/workflows/assets.yml@v3
+    with:
+      # Node.js settings
+      node-version-file: .nvmrc
+      install-command: npm ci
+      # Commands, run in order
+      commands: |
+        npm run test:js
+        npm run test:mutation
+        npm run build
+      # Committed generated files that the build must reproduce
+      drift-paths: |
+        src/asset/**/*.min.css
+        src/asset/**/*.min.js
+      # Optional PHP and Composer dependencies, for JavaScript tests that read files from vendor/.
+      # php-version: "8.3"
+```
+
+- `commands` runs each non-empty line in its own `bash -euo pipefail` shell and log group, in order. The job stops at
+  the first line that fails, and the remaining lines do not run.
+- `drift-paths` lists Git pathspecs, passed verbatim to `git status --porcelain --untracked-files=all` after the
+  commands. The job fails and lists the files when a tracked file under those paths was modified or deleted, or an
+  untracked file appeared, which means that a fresh build does not reproduce the committed generated files.
+  `drift-include-ignored: true` adds `--ignored=matching`, so ignored files under those paths count as drift too.
+- `node-version` selects the Node.js version directly and takes precedence. `node-version-file` (default `.nvmrc`) is
+  read only when `node-version` is empty, and the job fails when that file does not exist. With both empty, the Node.js
+  version preinstalled on the runner is used.
+- `cache` (default `npm`) restores the package manager cache keyed on the lock file, so it requires a committed lock
+  file. `npm` is the only supported value, because setup-node asks the package manager itself for its cache directory
+  and these workflows install nothing before it. Set it to an empty string to disable the cache; with `cache: ""`
+  setup-node runs no package manager, so a project that uses another package manager can pass its own `install-command`,
+  provided that the command makes that package manager available first.
+- PHP is set up only when `php-version` is given: the job then installs that single PHP version without a coverage
+  driver and runs `composer <composer-command> <composer-flags>` before Node.js. With the default empty value, PHP and
+  Composer are skipped entirely.
 
 ### Composer Require Checker
 
@@ -250,6 +330,100 @@ jobs:
       tools: cs2pr
 ```
 
+### Playwright
+
+```yaml
+---
+on:
+  pull_request: &ignore-paths
+    paths-ignore:
+      - ".gitattributes"
+      - ".gitignore"
+      - "CHANGELOG.md"
+      - "docs/**"
+      - "README.md"
+
+  push: *ignore-paths
+
+name: browser
+
+permissions:
+  contents: read
+
+jobs:
+  playwright:
+    uses: php-forge/actions/.github/workflows/playwright.yml@v3
+    with:
+      # PHP serves the browser fixtures (the Playwright configuration starts `php -S`).
+      php-version: "8.3"
+      # Node.js settings
+      node-version-file: .nvmrc
+      install-command: npm ci --ignore-scripts
+      # Playwright browsers
+      browsers: chromium
+      # Commands, run in order
+      commands: |
+        npm run build
+        npm run test:browser
+      # Reports and traces, uploaded only when the job fails
+      artifact-name: playwright-report
+      artifact-path: |
+        runtime/playwright/
+```
+
+- Browsers are installed by running `node_modules/.bin/playwright install` from the working directory, the bin that
+  `install-command` linked for the project dependency `playwright` or `@playwright/test`. The job fails when that file
+  does not exist; it never falls back to npx, the npm cache or a `playwright` executable on `PATH`. `only-shell: true`
+  adds `--only-shell` and `with-deps: false` drops `--with-deps`.
+- `commands` (default `npx playwright test`), `node-version`, `node-version-file`, `cache` and the PHP inputs behave as
+  in [Assets](#assets): the lines run in order and the job stops at the first one that fails, and PHP is set up only
+  when `php-version` is given. A line can set environment variables inline, for example
+  `TIME_PICKER_BROWSERS="chromium firefox webkit" npm test`.
+- `artifact-path` is uploaded only when the job fails, as `<artifact-name>-<os>`. Paths that do not exist produce a
+  warning, not a failure.
+- A caller may put its own `strategy.matrix` on the job that calls `assets.yml` or `playwright.yml`. It must then pass a
+  `concurrency-group` and, for `playwright.yml`, an `artifact-name` that include the matrix values; otherwise all cells
+  share one concurrency group and cancel each other, and their artifacts collide.
+
+```yaml
+jobs:
+  consumer:
+    strategy:
+      fail-fast: false
+      matrix:
+        dependencies: [highest, lowest]
+    uses: php-forge/actions/.github/workflows/playwright.yml@v3
+    with:
+      artifact-name: consumer-${{ matrix.dependencies }}
+      concurrency-group: consumer-${{ matrix.dependencies }}-${{ github.workflow }}-${{ github.ref }}
+      commands: |
+        TIME_PICKER_DEPENDENCIES=${{ matrix.dependencies }} bash scripts/verify-consumer.sh "2.0.55"
+      php-version: "8.3"
+```
+
+- Jobs that need a different shape can use the two composite actions directly. `node-setup` does not check out the
+  repository, and `playwright` expects the dependencies to be installed.
+
+```yaml
+steps:
+  - name: Checkout repository.
+    uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    with:
+      persist-credentials: false
+
+  - name: Setup Node.js Environment.
+    uses: php-forge/actions/actions/node-setup@v3
+    with:
+      install-command: npm ci --ignore-scripts
+      node-version: "26"
+
+  - name: Install Playwright browsers.
+    uses: php-forge/actions/actions/playwright@v3
+    with:
+      browsers: chromium firefox webkit
+      only-shell: true
+```
+
 ### Testo
 
 ```yaml
@@ -295,11 +469,11 @@ jobs:
 ### Platform requirements per PHP version
 
 The `ignore-platform-reqs-php-version` input adds `--ignore-platform-reqs` to the Composer command only for the listed
-PHP versions, while `ignore-platform-reqs` keeps applying it to every version. Listed versions that are not part of the
-matrix have no effect, so the caller does not need to know which PHP versions the workflow runs.
+PHP versions, while `ignore-platform-reqs` keeps applying it to every version. Listed versions that are not used by the
+workflow have no effect. In Assets and Playwright, both inputs apply only when `php-version` enables PHP setup.
 
-It is available in the `codeception.yml`, `composer-require-checker.yml`, `infection.yml`, `phpstan.yml`,
-`phpunit.yml`, `phpunit-database.yml` and `testo.yml` workflows.
+Both inputs are available in the `assets.yml`, `codeception.yml`, `composer-require-checker.yml`, `ecs.yml`,
+`infection.yml`, `phpstan.yml`, `phpunit.yml`, `phpunit-database.yml`, `playwright.yml` and `testo.yml` workflows.
 
 ```yaml
 jobs:
@@ -317,24 +491,44 @@ on:
   - pull_request
   - push
 
-name: linter
+name: quality
+
+permissions:
+  contents: read
 
 jobs:
-  linter:
+  quality:
     uses: php-forge/actions/.github/workflows/quality.yml@main
-    permissions:
-      contents: read
-    # Optional configuration and ignore paths, including former .github/linters files.
+    # Optional additions on top of the shared configuration.
     # with:
+    #   codespell-ignore-words-list: foo,bar
+    #   codespell-skip: ./resource/*
+    #   editorconfig-checker-exclude: ^tests/runtime/
+    # Optional configuration paths; a path replaces the shared configuration of that tool.
     #   actionlint-config: .github/linters/actionlint.yml
     #   codespell-config: .github/linters/.codespellrc
-    #   codespell-ignore-words-file: .github/linters/codespell-ignored-words.txt
     #   editorconfig-checker-config: .github/linters/.editorconfig-checker.json
     #   markdownlint-config: .github/linters/.markdown-lint.yml
-    #   prettier-config: .github/linters/.prettierrc
-    #   prettier-ignore-path: .github/linters/.prettierignore
-    #   yamllint-config: .github/linters/.yaml-lint.yml
+    #   prettier-config: .prettierrc.json
+    #   yamllint-config: .github/linters/.yamllint.yml
+    # Optional ignore path; it replaces the shared Prettier exclusions, not the formatting rules.
+    #   prettier-ignore-path: .prettierignore
 ```
+
+codespell, EditorConfig Checker, markdownlint-cli2 and Prettier use the configuration bundled with the referenced
+workflow commit, so the calling repository needs no `.github/linters` files, `.prettierrc.json` or `.prettierignore`.
+Its `.editorconfig` still defines the EditorConfig rules. actionlint and yamllint apply built-in defaults.
+
+The shared configuration replaces the configuration files that Prettier and EditorConfig Checker would otherwise
+discover in the calling repository. Pass `prettier-config` or `editorconfig-checker-config` to keep using them.
+
+The shared codespell rules skip non-English Yii translation catalogs, generated mutation reports and JavaScript/CSS
+source maps, and specific generated RPC or upstream frontend files. English catalogs, tests, documentation, and license
+files remain in scope. Use `codespell-skip` for additional repository-specific paths.
+
+The shared Prettier exclusions cover the default Markdown and YAML scan; `prettier-ignore-path` or `prettier-patterns`
+replace the exclusions only, not the formatting rules. Without `prettier-ignore-path`, Prettier also honors the
+`.gitignore` and `.prettierignore` files in the root of the calling repository.
 
 ### Security
 
@@ -396,11 +590,11 @@ jobs:
 
 - Scorecard analyzes the default branch only, so trigger the workflow with `push` on that branch and `schedule`.
 - `file-mode` defaults to `git`, so Scorecard also analyzes paths such as `.github` that `.gitattributes` marks with
-  `export-ignore`. The default `archive` mode of the action reads the GitHub tarball and skips those paths, which
-  hides workflows, the security policy and token permissions from the checks.
-- `publish-results` sends signed results to the OpenSSF Scorecard API, which replaces the weekly public scan and
-  enables the badge and the viewer for public repositories. The API verifies the called workflow, so the job keeps a
-  literal `ubuntu-latest` runner and only allowlisted steps.
+  `export-ignore`. The default `archive` mode of the action reads the GitHub tarball and skips those paths, which hides
+  workflows, the security policy and token permissions from the checks.
+- `publish-results` sends signed results to the OpenSSF Scorecard API, which replaces the weekly public scan and enables
+  the badge and the viewer for public repositories. The API verifies the called workflow, so the job keeps a literal
+  `ubuntu-latest` runner and only allowlisted steps.
 - `upload-sarif` sends the SARIF results to GitHub code scanning, which private repositories only provide with GitHub
   Code Security. Set it to `false` there, otherwise the upload fails with HTTP 403 after the Scorecard run and the
   artifact upload complete.
@@ -411,7 +605,8 @@ jobs:
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/{owner}/{repo}/badge)](https://scorecard.dev/viewer/?uri=github.com/{owner}/{repo})
 ```
 
-> **Note**: YAML files should use 2-space indentation. This example shows correct YAML syntax - copy it to your `.github/workflows/*.yml` files as-is.
+> **Note**: YAML files should use 2-space indentation. This example shows correct YAML syntax - copy it to your
+> `.github/workflows/*.yml` files as-is.
 
 ## Package information
 
